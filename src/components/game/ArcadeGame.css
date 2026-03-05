@@ -1,0 +1,174 @@
+@font-face {
+    font-family: 'Upheaval';
+    src: url('../../assets/fonts/upheavtt.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+.arcade-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 1);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.arcade-container {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    background: #000;
+    image-rendering: pixelated;
+    font-family: 'Upheaval', sans-serif;
+    overflow: hidden;
+}
+
+.game-canvas {
+    background: transparent;
+    display: block;
+}
+
+.arcade-header {
+    position: absolute;
+    top: 20px;
+    left: 0;
+    width: 100%;
+    height: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    /* keep center for overall row alignment */
+    padding: 0 20px;
+    color: #fff;
+    font-size: 18px;
+    font-family: 'Upheaval', sans-serif;
+    background: var(--accent-primary);
+    box-sizing: border-box;
+    z-index: 20;
+    /* Ensure header is above canvas */
+}
+
+.score-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.score-group .level {
+    font-size: 14px;
+    color: #ffcc00;
+}
+
+.meter-group {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    /* Align to right */
+    gap: 4px;
+}
+
+.meter-container {
+    width: 200px;
+    height: 20px;
+    background: #333;
+    border: 2px solid #fff;
+}
+
+.lives {
+    color: #ff3333;
+    text-shadow: 2px 2px 0px #330000;
+}
+
+.meter-bar {
+    height: 100%;
+    background: #cc0000;
+    transition: width 0.2s;
+}
+
+
+
+.game-over-screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    font-family: 'Upheaval', sans-serif;
+}
+
+.game-over-screen h1 {
+    font-size: 48px;
+    color: #fff;
+    margin-bottom: 20px;
+    text-shadow: 4px 4px 0px #000;
+}
+
+.restart-btn {
+    padding: 15px 30px;
+    font-size: 24px;
+    background: #cc0000;
+    color: #ffffff;
+    border: none;
+    cursor: pointer;
+    font-family: 'Upheaval', sans-serif;
+    font-size: 24px;
+    font-weight: normal;
+    margin-top: 30px;
+}
+
+.restart-btn:hover {
+    background: #ff3333;
+}
+
+.arcade-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 20px;
+    margin-top: 10px;
+    gap: 10px;
+    z-index: 10010;
+}
+
+.control-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    font-size: 24px;
+    padding: 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex: 1;
+    user-select: none;
+    touch-action: manipulation;
+}
+
+.control-btn:active {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.control-btn.fire {
+    background: rgba(255, 255, 255, 0.15);
+    /* Clean gray/white transparency */
+    font-weight: bold;
+    font-size: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    /* White border accent */
+}
+
+.control-btn.fire:active {
+    background: rgba(255, 255, 255, 0.5);
+}
