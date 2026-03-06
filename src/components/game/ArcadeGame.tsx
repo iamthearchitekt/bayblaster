@@ -192,6 +192,13 @@ export const ArcadeGame: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         gameStateRef.current = gameState;
     }, [gameState]);
 
+    // Mirror leaderboard in a ref so the game-loop event handlers (mounted once with [] deps)
+    // always see the current value instead of the stale initial empty array.
+    const leaderboardRef = useRef<LeaderboardEntry[]>([]);
+    useEffect(() => {
+        leaderboardRef.current = leaderboard;
+    }, [leaderboard]);
+
     const [displayScore, setDisplayScore] = useState(0);
     const bubbleParticlesRef = useRef<Particle[]>([]);
 
@@ -489,7 +496,7 @@ export const ArcadeGame: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         level: gs.level
                     };
 
-                    const newBoard = [...leaderboard, newEntry]
+                    const newBoard = [...leaderboardRef.current, newEntry]
                         .sort((a, b) => b.score - a.score)
                         .slice(0, 10);
 
@@ -511,7 +518,7 @@ export const ArcadeGame: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             e.preventDefault();
             if (gs.isReadyToTally) {
                 const isHighScore = gs.score > 0 &&
-                    (leaderboard.length < 10 || (leaderboard.length > 0 && gs.score > leaderboard[leaderboard.length - 1].score));
+                    (leaderboardRef.current.length < 10 || (leaderboardRef.current.length > 0 && gs.score > leaderboardRef.current[leaderboardRef.current.length - 1].score));
 
                 setGameState(prev => ({
                     ...prev,
@@ -1504,7 +1511,7 @@ export const ArcadeGame: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                 // Only trigger if we are STILL tallying!
                 if (currentGs.isTallying && currentGs.isReadyToTally) {
                     const isHighScore = currentGs.score > 0 &&
-                        (leaderboard.length < 10 || (leaderboard.length > 0 && currentGs.score > leaderboard[leaderboard.length - 1].score));
+                        (leaderboardRef.current.length < 10 || (leaderboardRef.current.length > 0 && currentGs.score > leaderboardRef.current[leaderboardRef.current.length - 1].score));
 
                     setGameState(prev => ({
                         ...prev,
