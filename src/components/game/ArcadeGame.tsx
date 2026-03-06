@@ -489,7 +489,7 @@ export const ArcadeGame: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                     isTallying: false,
                     isEnteringInitials: isHighScore,
                     isLeaderboardPlaying: !isHighScore,
-                    isVictoryPlaying: false, // CRITICAL: Clear victory state when moving on!
+                    isVictoryPlaying: false, // CRITICAL: Clear victory state so initials/leaderboard screens can render
                     currentInitials: 'AAA',
                     editingInitialIndex: 0
                 }));
@@ -1482,6 +1482,7 @@ export const ArcadeGame: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         isTallying: false,
                         isEnteringInitials: isHighScore,
                         isLeaderboardPlaying: !isHighScore,
+                        isVictoryPlaying: false, // CRITICAL: Clear victory state so initials/leaderboard screens can render
                         currentInitials: 'AAA',
                         editingInitialIndex: 0
                     }));
