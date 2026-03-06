@@ -1,11 +1,37 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, ipcMain } from 'electron';
 import path from 'node:path';
+import fs from 'node:fs';
 import started from 'electron-squirrel-startup';
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
   app.quit();
 }
+
+// Stable path for leaderboard data — survives all updates
+const getLeaderboardPath = () => path.join(app.getPath('userData'), 'leaderboard.json');
+
+// IPC: Load leaderboard from disk
+ipcMain.handle('load-leaderboard', () => {
+  try {
+    const filePath = getLeaderboardPath();
+    if (fs.existsSync(filePath)) {
+      return JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+    }
+  } catch (e) {
+    console.warn('Could not load leaderboard from disk:', e);
+  }
+  return [];
+});
+
+// IPC: Save leaderboard to disk
+ipcMain.handle('save-leaderboard', (_event, data) => {
+  try {
+    fs.writeFileSync(getLeaderboardPath(), JSON.stringify(data));
+  } catch (e) {
+    console.warn('Could not save leaderboard to disk:', e);
+  }
+});
 
 const createWindow = () => {
   // Create the browser window.

@@ -1,4 +1,14 @@
 
+// Electron IPC bridge (injected by preload.ts in packaged app)
+declare global {
+    interface Window {
+        electronAPI?: {
+            loadLeaderboard: () => Promise<LeaderboardEntry[]>;
+            saveLeaderboard: (data: LeaderboardEntry[]) => Promise<void>;
+        };
+    }
+}
+
 import React, { useEffect, useRef, useState } from 'react';
 import { X, ArrowLeft, ArrowRight } from 'lucide-react';
 import './ArcadeGame.css';
@@ -96,12 +106,21 @@ export interface LeaderboardEntry {
 
 const DEFAULT_LEADERBOARD: LeaderboardEntry[] = [];
 
-const loadLeaderboard = (): LeaderboardEntry[] => {
+const loadLeaderboard = async (): Promise<LeaderboardEntry[]> => {
+    // Use Electron IPC when available (packaged app) — stable across updates
+    if (window.electronAPI) {
+        try {
+            return await window.electronAPI.loadLeaderboard();
+        } catch (e) {
+            console.warn('Could not load leaderboard via IPC:', e);
+        }
+        return [];
+    }
+    // Fallback for dev server
     try {
         const stored = localStorage.getItem('bayBlasterLeaderboard');
         if (stored) {
             const parsed = JSON.parse(stored);
-            // If the old dummy data is spotted, wipe it cleans
             if (parsed && parsed.length > 0 && parsed[0].initials === 'CPU') {
                 localStorage.removeItem('bayBlasterLeaderboard');
                 return [];
@@ -109,16 +128,26 @@ const loadLeaderboard = (): LeaderboardEntry[] => {
             return parsed;
         }
     } catch (e) {
-        console.warn("Could not load leaderboard from local storage.")
+        console.warn('Could not load leaderboard from localStorage:', e);
     }
     return [...DEFAULT_LEADERBOARD];
 };
 
-const saveLeaderboard = (entries: LeaderboardEntry[]) => {
+const saveLeaderboard = async (entries: LeaderboardEntry[]) => {
+    // Use Electron IPC when available (packaged app) — stable across updates
+    if (window.electronAPI) {
+        try {
+            await window.electronAPI.saveLeaderboard(entries);
+        } catch (e) {
+            console.warn('Could not save leaderboard via IPC:', e);
+        }
+        return;
+    }
+    // Fallback for dev server
     try {
         localStorage.setItem('bayBlasterLeaderboard', JSON.stringify(entries));
     } catch (e) {
-        console.warn("Could not save leaderboard to local storage.")
+        console.warn('Could not save leaderboard to localStorage:', e);
     }
 };
 
@@ -156,7 +185,7 @@ export const ArcadeGame: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
 
     useEffect(() => {
-        setLeaderboard(loadLeaderboard());
+        loadLeaderboard().then(setLeaderboard);
     }, []);
     const gameStateRef = useRef<GameState>(gameState);
     useEffect(() => {
@@ -465,7 +494,7 @@ export const ArcadeGame: React.FC<{ onClose: () => void }> = ({ onClose }) => {
                         .slice(0, 10);
 
                     setLeaderboard(newBoard);
-                    saveLeaderboard(newBoard);
+                    saveLeaderboard(newBoard); // async — fire and forget is fine here
 
                     setGameState(prev => ({
                         ...prev,
